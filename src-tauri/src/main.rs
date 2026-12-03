@@ -206,6 +206,8 @@ fn connect_and_authenticate(credentials: &SshCredentials) -> Result<Session, Str
     let mut session = Session::new().map_err(|error| format!("创建 SSH 会话失败: {}", error))?;
     session.set_timeout(SSH_CONNECT_PHASE_TIMEOUT_MS);
     session.set_tcp_stream(tcp);
+    #[cfg(windows)]
+    prefer_saved_rsa_host_key(&session, &credentials.host, credentials.port)?;
     session
         .handshake()
         .map_err(|error| format!("SSH 握手失败: {}", error))?;
@@ -235,6 +237,27 @@ fn connect_and_authenticate(credentials: &SshCredentials) -> Result<Session, Str
     session.set_keepalive(true, SSH_KEEPALIVE_INTERVAL_SECS);
     session.set_timeout(SSH_SESSION_TIMEOUT_MS);
     Ok(session)
+}
+
+#[cfg(windows)]
+fn prefer_saved_rsa_host_key(session: &Session, host: &str, port: u16) -> Result<(), String> {
+    // WinCNG negotiated RSA on hosts that also offer Ed25519 or ECDSA.
+    // Ask for the saved key again so verify_host_key can check its fingerprint.
+    let saved_key = secure_store::get_secret(&secure_store::host_key_account(host, port))?;
+    if saved_key
+        .as_deref()
+        .is_some_and(|key| key.starts_with("Rsa|"))
+    {
+        let mut methods = session
+            .supported_algs(ssh2::MethodType::HostKey)
+            .map_err(|error| format!("读取 SSH 主机密钥算法失败: {}", error))?;
+        methods
+            .sort_by_key(|method| !matches!(*method, "rsa-sha2-512" | "rsa-sha2-256" | "ssh-rsa"));
+        session
+            .method_pref(ssh2::MethodType::HostKey, &methods.join(","))
+            .map_err(|error| format!("设置 SSH 主机密钥算法失败: {}", error))?;
+    }
+    Ok(())
 }
 
 fn host_key_identity(session: &Session) -> Result<(HostKeyType, String), String> {

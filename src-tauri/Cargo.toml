@@ -1,6 +1,6 @@
 [package]
 name = "ushell"
-version = "0.0.8"
+version = "0.0.9"
 description = "MaShell - Next-Gen Desktop SSH & Server Manager"
 authors = ["Antigravity"]
 edition = "2021"
@@ -15,3 +15,7 @@ serde_json = "1.0"
 ssh2 = "0.9.6"
 keyring = { version = "3.6", features = ["apple-native", "windows-native"] }
 tauri-plugin-dialog = "2"
+
+# The default Windows backend cannot read OpenSSH private keys.
+[target.'cfg(windows)'.dependencies]
+ssh2 = { version = "0.9.6", features = ["openssl-on-win32", "vendored-openssl"] }

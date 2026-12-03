@@ -83,6 +83,7 @@
 
 - [Node.js](https://nodejs.org/) (>= 18.0)
 - [Rust Toolchain](https://www.rust-lang.org/) (Cargo & rustc)
+- Windows 开发环境还需安装 [Strawberry Perl](https://strawberryperl.com/)，并确认终端能运行 `perl -v`。Cargo 会用它编译 SSH 私钥认证所需的 OpenSSL。
 
 ### 本地开发 (Dev Mode)
 

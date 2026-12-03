@@ -1,19 +1,19 @@
 {
-  "version": "0.0.8",
-  "notes": "uShell v0.0.8：完善已信任主机管理、SFTP 大文件流式传输、命令历史与常用命令，并修复 macOS 云打包。",
-  "pub_date": "2026-08-20T03:33:00.000Z",
+  "version": "0.0.9",
+  "notes": "Windows 客户端支持使用未加密的 OpenSSH 私钥登录，并修复部分 SSH 服务器上使用 RSA 私钥登录时客户端退出的问题。",
+  "pub_date": "2026-12-03T05:34:06.017Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "",
-      "url": "https://github.com/AuCf/ushell/releases/download/v0.0.8/uShell_0.0.8_x64-setup.exe"
+      "url": "https://github.com/AuCf/ushell/releases/download/v0.0.9/uShell_0.0.9_x64-setup.exe"
     },
     "darwin-aarch64": {
       "signature": "",
-      "url": "https://github.com/AuCf/ushell/releases/download/v0.0.8/uShell_0.0.8_aarch64.dmg"
+      "url": "https://github.com/AuCf/ushell/releases/download/v0.0.9/uShell_0.0.9_aarch64.dmg"
     },
     "darwin-x86_64": {
       "signature": "",
-      "url": "https://github.com/AuCf/ushell/releases/download/v0.0.8/uShell_0.0.8_x64.dmg"
+      "url": "https://github.com/AuCf/ushell/releases/download/v0.0.9/uShell_0.0.9_x64.dmg"
     }
   }
 }
