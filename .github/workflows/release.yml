@@ -42,6 +42,21 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
+      - name: Select native Perl for Windows OpenSSL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $perlBin = 'C:\Strawberry\perl\bin'
+          $perl = Join-Path $perlBin 'perl.exe'
+          if (!(Test-Path -LiteralPath $perl)) {
+            choco install strawberryperl --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $perl -MIPC::Cmd -MLocale::Maketext::Simple -e 'die "Native Windows Perl required" unless $^O eq "MSWin32"'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "OPENSSL_SRC_PERL=$perl" >> $env:GITHUB_ENV
+          $perlBin >> $env:GITHUB_PATH
+
       - name: Cache Rust Dependencies
         uses: Swatinem/rust-cache@v2
         with:
